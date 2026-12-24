@@ -1,0 +1,62 @@
+# XcodeGen projesi: ana uygulama + ReplayKit yayin uzantisi.
+# Tum kaynak dosyalar repo kokunde (duz yapi) - yukleme kolayligi icin.
+# GitHub Actions'ta "xcodegen generate" ile .xcodeproj uretilir, sonra imzasiz .ipa derlenir.
+name: MnavMirror
+options:
+  bundleIdPrefix: com.mnav.mirror
+  deploymentTarget:
+    iOS: "13.0"
+settings:
+  base:
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  MnavMirror:
+    type: application
+    platform: iOS
+    sources:
+      - path: AppDelegate.swift
+      - path: ViewController.swift
+      - path: ScreenMirrorCore.swift
+      - path: MirrorProtocol.swift
+      - path: FrameSender.swift
+      - path: H264Encoder.swift
+      - path: AudioEncoder.swift
+    dependencies:
+      - target: MnavBroadcast
+        embed: true
+    info:
+      path: App-Info.plist
+      properties:
+        CFBundleDisplayName: MnavMirror
+        UILaunchScreen: {}
+        NSLocalNetworkUsageDescription: "Arac ekranina yansitma icin yerel ag erisimi gerekiyor."
+        UIApplicationSupportsIndirectInputEvents: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mnav.mirror.app
+  MnavBroadcast:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: SampleHandler.swift
+      - path: MirrorProtocol.swift
+      - path: FrameSender.swift
+      - path: H264Encoder.swift
+      - path: AudioEncoder.swift
+    info:
+      path: Broadcast-Info.plist
+      properties:
+        CFBundleDisplayName: MnavMirror Yayin
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.broadcast-services-upload
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SampleHandler
+          RPBroadcastProcessMode: RPBroadcastProcessModeSampleBuffer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mnav.mirror.app.broadcast
